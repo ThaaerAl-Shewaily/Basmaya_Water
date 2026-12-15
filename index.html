@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاسبة ماء بسماية</title>
+    <style>
+        :root {
+            --primary-blue: #1a56db;
+            --dark-blue: #1e40af;
+            --light-blue: #eff6ff;
+            --bg-color: #f3f6fb;
+            --card-bg: #ffffff;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --warning-bg: #fef9c3;
+            --warning-border: #fde047;
+            --warning-text: #854d0e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 30px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 28px 20px 32px;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(29, 78, 216, 0.2);
+        }
+
+        .header-text h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .header-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .header-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 2;
+        }
+
+        .content {
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(229, 231, 235, 0.6);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark);
+        }
+
+        .card-title svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--primary-blue);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            font-size: 1.05rem;
+            background-color: #f9fafb;
+            color: var(--text-dark);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-blue);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-calc:active {
+            transform: scale(0.98);
+        }
+
+        .disclaimer {
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        #resultSection {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .total-banner {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: #ffffff;
+            border-radius: 22px;
+            padding: 24px 20px;
+            text-align: center;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 18px rgba(30, 64, 175, 0.22);
+        }
+
+        .total-banner .label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .total-banner .amount {
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .total-banner .sub-label {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            border-radius: 20px;
+            padding: 16px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 112px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-box.cyan {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        }
+
+        .stat-box.blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .stat-box.purple {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .stat-box.indigo {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: #ffffff;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .stat-title {
+            font-size: 0.82rem;
+            opacity: 0.92;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .tier-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tier-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .tier-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .tier-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary-blue);
+            margin-top: 7px;
+            flex-shrink: 0;
+        }
+
+        .tier-name {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: var(--text-dark);
+        }
+
+        .tier-formula {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .tier-cost {
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 6px 12px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .sewage-note {
+            margin-top: 14px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            color: #475569;
+            text-align: center;
+        }
+
+        .history-item {
+            background-color: #f9fafb;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .history-date {
+            font-size: 0.8rem;
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .btn-delete {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.88rem;
+        }
+
+        .history-cell span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .history-cell strong {
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .history-cell strong.total-green {
+            color: #059669;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 14px 0;
+        }
+
+        .error-msg {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="header">
+        <div class="header-text">
+            <h1>حاسبة ماء بسماية</h1>
+            <p>احسب فاتورة الماء والمجاري بسهولة</p>
+        </div>
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+        </div>
+    </header>
+
+    <main class="content">
+        <section class="card">
+            <h2 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <line x1="8" y1="6" x2="16" y2="6"></line>
+                    <line x1="16" y1="14" x2="16" y2="18"></line>
+                    <path d="M16 10h.01"></path>
+                    <path d="M12 10h.01"></path>
+                    <path d="M8 10h.01"></path>
+                    <path d="M12 14h.01"></path>
+                    <path d="M8 14h.01"></path>
+                    <path d="M12 18h.01"></path>
+                    <path d="M8 18h.01"></path>
+                </svg>
+                إدخال القراءات
+            </h2>
+
+            <div id="errorBox" class="error-msg"></div>
+
+            <div class="form-group">
+                <label for="prevReading">القراءة السابقة (م³)</label>
+                <input type="number" id="prevReading" placeholder="أدخل القراءة السابقة" inputmode="decimal" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="currReading">القراءة الحالية (م³)</label>
+                <input type="number" id="currReading" placeholder="أدخل القراءة الحالية" inputmode="decimal" min="0">
+            </div>
+
+            <button class="btn-calc" onclick="calculateWaterBill()">احسب الآن</button>
+        </section>
+
+        <div class="disclaimer">
+            هذا الموقع أداة حسابية غير رسمية مستقلة، والغرض منه تقديم تقديرات تقريبية لاستهلاك وأجور الماء والمجاري فقط، ولا يمثل أو يرتبط بأي جهة حكومية أو رسمية.
+        </div>
+
+        <section id="resultSection">
+            <div class="total-banner">
+                <div class="label">المبلغ الإجمالي</div>
+                <div class="amount" id="totalAmountDisplay">0 د.ع</div>
+                <div class="sub-label">ماء + مجاري</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box blue">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-title">القراءة الحالية</div>
+                        <div class="stat-value" id="currReadingDisplay">0 م³</div>
+                    </div>
+                </div>
+
+                <div class="stat-box cyan">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-title">الاستهلاك</div>
+                        <div class="stat-value" id="consumptionDisplay">0 م³</div>
+                    </div>
+                </div>
+
+                <div class="stat-box indigo">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+                            <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+                            <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-title">أجرة الماء</div>
+                        <div class="stat-value" id="waterCostDisplay">0 د.ع</div>
+                    </div>
+                </div>
+
+                <div class="stat-box purple">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-title">أجرة المجاري</div>
+                        <div class="stat-value" id="sewageCostDisplay">0 د.ع</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">تفاصيل الحساب</h3>
+                <div id="tiersBreakdown"></div>
+                <div class="sewage-note" id="sewageNoteDisplay"></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                آخر سجلات القراءة
+            </h2>
+            <div id="historyList"></div>
+        </section>
+    </main>
+
+    <footer>
+        تطوير: ثائر الشويلي
+    </footer>
+</div>
+
+<script>
+    const STORAGE_KEY = 'bismayah_water_records_v1';
+
+    function formatNumber(num) {
+        return Math.round(num).toLocaleString('en-US');
+    }
+
+    function showError(msg) {
+        const errorBox = document.getElementById('errorBox');
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+    }
+
+    function hideError() {
+        document.getElementById('errorBox').style.display = 'none';
+    }
+
+    function calculateWaterBill() {
+        hideError();
+
+        const prevInput = document.getElementById('prevReading').value.trim();
+        const currInput = document.getElementById('currReading').value.trim();
+
+        if (prevInput === '' || currInput === '') {
+            showError('يرجى إدخال القراءة السابقة والقراءة الحالية.');
+            return;
+        }
+
+        const prev = parseFloat(prevInput);
+        const curr = parseFloat(currInput);
+
+        if (isNaN(prev) || isNaN(curr) || prev < 0 || curr < 0) {
+            showError('يرجى إدخال أرقام صحيحة موجبة.');
+            return;
+        }
+
+        if (curr < prev) {
+            showError('القراءة الحالية يجب أن تكون أكبر من أو تساوي القراءة السابقة.');
+            return;
+        }
+
+        const consumption = curr - prev;
+        let remaining = consumption;
+        let waterCost = 0;
+
+        const tiersConfig = [
+            { title: 'أول ٣٠ متر مكعب', limit: 30, rate: 100 },
+            { title: 'ثاني ٣٠ متر مكعب', limit: 30, rate: 120 },
+            { title: 'ثالث ٣٠ متر مكعب', limit: 30, rate: 140 },
+            { title: 'رابع ٣٠ متر مكعب', limit: 30, rate: 160 },
+            { title: 'ما زاد عن ١٢٠ متر مكعب', limit: Infinity, rate: 180 }
+        ];
+
+        const breakdownHTML = [];
+
+        if (consumption === 0) {
+            breakdownHTML.push(`
+                <div class="tier-item">
+                    <div class="tier-info">
+                        <span class="tier-dot"></span>
+                        <div>
+                            <div class="tier-name">لا يوجد استهلاك</div>
+                            <div class="tier-formula">0 م³ × 100 د.ع</div>
+                        </div>
+                    </div>
+                    <div class="tier-cost">0 د.ع</div>
+                </div>
+            `);
+        } else {
+            for (let i = 0; i < tiersConfig.length; i++) {
+                if (remaining <= 0) break;
+                const tier = tiersConfig[i];
+                const unitsInTier = Math.min(remaining, tier.limit);
+                const tierCost = unitsInTier * tier.rate;
+                waterCost += tierCost;
+                remaining -= unitsInTier;
+
+                breakdownHTML.push(`
+                    <div class="tier-item">
+                        <div class="tier-info">
+                            <span class="tier-dot"></span>
+                            <div>
+                                <div class="tier-name">${tier.title}</div>
+                                <div class="tier-formula">${formatNumber(unitsInTier)} م³ × ${formatNumber(tier.rate)} د.ع</div>
+                            </div>
+                        </div>
+                        <div class="tier-cost">${formatNumber(tierCost)} د.ع</div>
+                    </div>
+                `);
+            }
+        }
+
+        const sewageCost = waterCost;
+        const totalCost = waterCost + sewageCost;
+
+        document.getElementById('totalAmountDisplay').textContent = `${formatNumber(totalCost)} د.ع`;
+        document.getElementById('currReadingDisplay').textContent = `${formatNumber(curr)} م³`;
+        document.getElementById('consumptionDisplay').textContent = `${formatNumber(consumption)} م³`;
+        document.getElementById('waterCostDisplay').textContent = `${formatNumber(waterCost)} د.ع`;
+        document.getElementById('sewageCostDisplay').textContent = `${formatNumber(sewageCost)} د.ع`;
+        document.getElementById('tiersBreakdown').innerHTML = breakdownHTML.join('');
+        document.getElementById('sewageNoteDisplay').textContent = 
+            `أجرة المجاري تساوي أجرة الماء دائماً. أجرة الماء: ${formatNumber(waterCost)} د.ع = أجرة المجاري: ${formatNumber(sewageCost)} د.ع`;
+
+        const resultSection = document.getElementById('resultSection');
+        resultSection.style.display = 'block';
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        saveRecord({
+            id: Date.now(),
+            date: getFormattedArabicDate(),
+            prev: prev,
+            curr: curr,
+            consumption: consumption,
+            total: totalCost
+        });
+    }
+
+    function getFormattedArabicDate() {
+        const now = new Date();
+        const months = [
+            'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+            'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'
+        ];
+        const day = now.getDate();
+        const month = months[now.getMonth()];
+        const year = now.getFullYear();
+        let hours = now.getHours();
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const period = hours >= 12 ? 'م' : 'ص';
+        hours = hours % 12 || 12;
+        return `${day} ${month} ${year} ، ${hours}:${minutes} ${period}`;
+    }
+
+    function getRecords() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveRecord(record) {
+        const records = getRecords();
+        records.unshift(record);
+        if (records.length > 20) {
+            records.pop();
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        renderHistory();
+    }
+
+    function deleteRecord(id) {
+        const records = getRecords().filter(item => item.id !== id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const historyList = document.getElementById('historyList');
+        const records = getRecords();
+
+        if (records.length === 0) {
+            historyList.innerHTML = '<div class="empty-history">لا توجد قراءات محفوظة بعد.</div>';
+            return;
+        }
+
+        historyList.innerHTML = records.map(item => `
+            <div class="history-item">
+                <div class="history-top">
+                    <span class="history-date">${item.date}</span>
+                    <button class="btn-delete" onclick="deleteRecord(${item.id})">حذف</button>
+                </div>
+                <div class="history-grid">
+                    <div class="history-cell">
+                        <span>السابقة</span>
+                        <strong>${formatNumber(item.prev)} م³</strong>
+                    </div>
+                    <div class="history-cell">
+                        <span>الحالية</span>
+                        <strong>${formatNumber(item.curr)} م³</strong>
+                    </div>
+                    <div class="history-cell">
+                        <span>الاستهلاك</span>
+                        <strong>${formatNumber(item.consumption)} م³</strong>
+                    </div>
+                    <div class="history-cell">
+                        <span>المجموع</span>
+                        <strong class="total-green">${formatNumber(item.total)} د.ع</strong>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderHistory);
+</script>
+
+</body>
+</html>
